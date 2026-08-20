@@ -450,6 +450,20 @@ def test_use_backend():
   assert epath.gpath._get_backend(loc_path, loc_path) == loc_backend  # pytype: disable=wrong-arg-types
 
 
+def test_tf_backend_only_used_for_gs():
+  # tf.io.gfile only registers the `gs` scheme since TensorFlow 2.6. S3, Azure
+  # and HuggingFace paths should use the fsspec backend even when TF is
+  # installed, otherwise all operations fail with `UnimplementedError`.
+  # pylint: disable=protected-access
+  with mock.patch.object(epath.gpath, '_is_tf_installed', return_value=True):
+    assert epath.Path('gs://bucket/x')._backend == epath.backend.tf_backend
+    assert epath.Path('s3://bucket/x')._backend == epath.backend.fsspec_backend
+    assert epath.Path('az://bucket/x')._backend == epath.backend.fsspec_backend
+    assert epath.Path('hf://bucket/x')._backend == epath.backend.fsspec_backend
+    assert epath.Path('/local/x')._backend == epath.backend.os_backend
+  # pylint: enable=protected-access
+
+
 @epy.testing.non_hermetic
 def test_public_access():
   # Test a public bucket

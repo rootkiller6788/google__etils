@@ -12,6 +12,11 @@ Changelog follow https://keepachangelog.com/ format.
     *   [Fix] `edc.ContextVar`: `default_factory` is now lazily resolved
         per-context, so each thread / coroutine gets its own independent
         default value.
+*   `epath`:
+    *   [Fix] `s3://`, `az://` and `hf://` paths now use the fsspec backend
+        even when TensorFlow is installed. Since TensorFlow 2.6,
+        `tf.io.gfile` only registers the `gs://` scheme, so routing the other
+        schemes to `tf_backend` always failed with `UnimplementedError`.
 
 ## [1.14.0] - 2026-03-04
 

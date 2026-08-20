@@ -112,10 +112,12 @@ class _GPath(abstract_path.Path):
   def _backend(self) -> backend_lib.Backend:
     try:
       backend = _PREFIX_TO_BACKEND[self._uri_scheme]
-      # Choose tf_backend if tf is installed. We don't use FSSpec by default
-      # for retro-compatibility, because needed dependencies (gcsfs or s3fs)
-      # may not be installed. fsspec_backend was indeed introduced later.
-      if _is_tf_installed() and self._uri_scheme is not None:
+      # Choose tf_backend if tf is installed, but only for `gs://`. TensorFlow
+      # >= 2.6 only registers the `gs` scheme natively (S3, Azure and
+      # HuggingFace support moved out of core), so routing other schemes to
+      # `tf_backend` would always fail with `UnimplementedError`. For them, use
+      # fsspec_backend instead.
+      if _is_tf_installed() and self._uri_scheme == 'gs':
         return backend_lib.tf_backend
       return backend
     except KeyError:
